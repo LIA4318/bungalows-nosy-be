@@ -17,7 +17,7 @@ final class Annulation
         if ($jours >= $s1) return 0;
         if ($jours >= $s2) return 30;
         if ($jours >= $s3) return 70;
-        return 100; // 0–1 j, ou arrivée dépassée
+        return 100;
     }
 
     /** R13 : annule, enregistre pénalité, remboursement, date. */
