@@ -14,7 +14,9 @@
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
-
+- `Validation` (A) : R1 (dates), R3 (capacité), R4 (adulte, 30 nuits).
+- `Tarif` (A) : `saison()` R5, `estWeekEnd()` R6, `prixNuit()` R6, `sejourMinimal()` R7.
+- `Annulation` (A) : `taux()` R13/R14, `annuler()` R13.
 - `Disponibilite` : contrôle de chevauchement (R2) — deux `SELECT COUNT(*)` préparés sur `reservation` (statut `CONFIRMEE`) et `fermeture`, avec paramètre `ignorerReservation` pour modification ultérieure.
 - `Remises` : remise longue durée (R8), remise fidélité (R9, comptage des séjours terminés par courriel), choix de la plus forte (R10), arrondi entier.
 
@@ -22,6 +24,13 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
+| 1 | R1 | `2027-2-5` | refusé (format strict) | `curl` |
+| 2 | R1 | `2027-02-30` | refusé | `curl` |
+| 3 | R3 | 5 enfants | 2+3=5 > 4 → refus | Vanille 2/5 |
+| 4 | R5 | 15/12–05/01 | `ou`, pas `et` | 9 dates |
+| 5 | R6 | vendredi + haute | multiplié (324 000) | 16 juil |
+| 6 | R7 | 24→27 déc | refus (5 nuits min.) | testé |
+| 7 | R14 | 14/07 vs 15/07 | 30 % vs 70 % | testé |
 | 1 | R2 | Départ le jour J, arrivée le jour J | Pas de chevauchement (`arrivee < depart` strict) | Ylang 16→18 jan accepté |
 | 2 | R2 | Réservation `ANNULEE` | Ne bloque plus | Filtre `statut = 'CONFIRMEE'` dans la requête |
 | 3 | R2 | Fermeture avec mêmes bornes qu'une réservation | `debut < depart AND fin > arrivee` | Vanille 2→4 mars refusé, 27 fév→1 mars accepté, 8→10 mars accepté |
@@ -42,6 +51,12 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 1. **Question 1** : Chevauchement ⟺ `arrivee1 < depart2 ET arrivee2 < depart1`. Vérifié sur les 4 cas du tableau : 10→14 / 14→16 non, 10→14 / 13→15 oui, 10→20 / 12→13 oui, 10→12 / 10→12 oui.
 2. **Question 2** : Une arrivée le jour d'un départ est acceptée parce que le jour du départ n'est pas une nuit occupée. Exemple réel : un client quitte le bungalow le 14 au matin, un autre arrive le 14 à midi — le bungalow est libre pour la nuit du 14 (nettoyage entre les deux).
-
+3. « Non cumulable » (R10) : les deux remises sont calculées, la plus forte gagne (ex. C). « Non applicable » (R9) : la fidélité est interdite en haute saison (ex. E).
+5. 14/07 = moyenne → seuils normaux (30 %). 15/07 = haute → seuils doublés (70 %). Seule la nuit d'arrivée compte.
+6. `DELETE` perd l'historique des pénalités/remboursements et les séjours terminés utiles à R9.
 ## Bogue le plus instructif
 
+**Symptôme** : 500 `Failed opening required vendor/autoload.php`.
+**Cause** : `composer install` non lancé après le clone.
+**Correction** : `composer install`, puis `composer dump-autoload`.
+**Leçon** : `vendor/` ne se commit pas mais s'installe sur chaque machine.
