@@ -20,4 +20,18 @@ final class Tarif
 
         return 100;
     }
+        /** R6 : vendredi ou samedi. */
+    public static function estWeekEnd(string $date): bool
+    {
+        $dow = (int) Dates::lire($date)->format('N'); // 1=lundi … 7=dimanche
+        return $dow === 5 || $dow === 6;
+    }
+
+    /** R6 : prix d'une nuit = base × saison% × we% / 10000, arrondi 0,5 vers le haut. */
+    public static function prixNuit(string $date, int $prixBase): int
+    {
+        $saison = self::saison($date);
+        $we = self::estWeekEnd($date) ? 120 : 100;
+        return intdiv($prixBase * $saison * $we + 5000, 10000);
+    }
 }
