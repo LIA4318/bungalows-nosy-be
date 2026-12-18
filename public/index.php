@@ -1,20 +1,15 @@
 <?php
 declare(strict_types=1);
 
-// Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
+use Flight;
 use Bungalows\Base;
+use Bungalows\Validation;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
-/**
- * Affiche la page. Variables transmises à la vue (toutes facultatives) :
- *   saisie    : tableau des champs du formulaire, pour les réafficher
- *   resultat  : ['erreurs' => [textes], 'lignes' => [[libellé, valeur], ...],
- *                'detail' => [[nuit, prix], ...], 'reservable' => true|false]
- *   message   : ['type' => 'ok' | 'erreur', 'texte' => '...']
- */
 function page(array $extra = []): void
 {
     $db = Base::ouvrir();
@@ -28,7 +23,6 @@ function page(array $extra = []): void
     ]);
 }
 
-/** Lit les champs du formulaire de demande de séjour. */
 function demande(): array
 {
     $d = Flight::request()->data;
@@ -43,7 +37,6 @@ function demande(): array
     ];
 }
 
-/** Date du jour du formulaire (simulation). Par défaut : la vraie date du jour. */
 function jourDuFormulaire(): string
 {
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
@@ -52,9 +45,43 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+    $s = demande();
+    $jour = jourDuFormulaire();
+
+    $id = (int) ($s['id_bungalow'] ?? 0);
+    $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
+    $stmt->execute([$id]);
+    $bungalow = $stmt->fetch() ?: null;
+
+    $erreurs = [];
+    if ($bungalow === null) {
+        $erreurs[] = "Bungalow inconnu.";
+    } else {
+        $erreursDates = Validation::dates($s, $jour);
+        if ($erreursDates !== []) {
+            $erreurs = $erreursDates;
+        } else {
+            $erreurs = Validation::capaciteEtDuree($s, $bungalow);
+            if ($erreurs === [] && !Disponibilite::estLibre($db, $id, $s['arrivee'], $s['depart'])) {
+                $erreurs[] = "Bungalow indisponible sur cette période.";
+            }
+        }
+    }
+
+    $resultat = ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
+    if ($erreurs === []) {
+        $resultat['lignes'][] = ['Demande', 'acceptable'];
+        $resultat['reservable'] = true;
+    }
+
+    page([
+        'resultat' => $resultat,
+        'saisie' => $s,
+        'jour' => $jour,
+        'message' => null,
+    ]);
+});
 
 Flight::start();
