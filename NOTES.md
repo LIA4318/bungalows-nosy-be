@@ -70,3 +70,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 **Cause** : `composer install` non lancé après le clone.
 **Correction** : `composer install`, puis `composer dump-autoload`.
 **Leçon** : `vendor/` ne se commit pas mais s'installe sur chaque machine.
+
+**Incident complémentaire — 500 sur POST `/devis`** : `calculerDevis()` appelait `Dates::nuits()` depuis l'espace global sans importer `Bungalows\Dates`. L'ouverture directe de `/devis` renvoyait aussi 405, car seule la méthode POST était déclarée.
+**Correction** : ajout de `use Bungalows\Dates;` et d'une route GET `/devis` qui affiche le formulaire.
+**Vérification** : GET et POST `/devis` répondent 200 ; lint PHP OK ; disponibilité 7/7, acompte 8/8 et taxe 5/5. Commit `7330602`.
