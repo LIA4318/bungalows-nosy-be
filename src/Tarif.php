@@ -34,4 +34,18 @@ final class Tarif
         $we = self::estWeekEnd($date) ? 120 : 100;
         return intdiv($prixBase * $saison * $we + 5000, 10000);
     }
+        /** R7 : 5 si une nuit entre 24/12 et 01/01, sinon 3 si une nuit haute, sinon 1. */
+    public static function sejourMinimal(array $nuits): int
+    {
+        $noel = false;
+        $haute = false;
+        foreach ($nuits as $n) {
+            $m = substr($n, 5, 2); $j = substr($n, 8, 2);
+            if (($m === '12' && $j >= '24') || ($m === '01' && $j <= '01')) $noel = true;
+            if (self::saison($n) === 150) $haute = true;
+        }
+        if ($noel) return 5;
+        if ($haute) return 3;
+        return 1;
+    }
 }
