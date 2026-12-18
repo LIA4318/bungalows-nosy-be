@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Dates;
 use Bungalows\Validation;
 use Bungalows\Disponibilite;
 use Bungalows\Tarif;
@@ -97,6 +98,7 @@ function calculerDevis(array $s, array $bungalow, string $jour, PDO $db): ?array
 }
 
 Flight::route('GET /', fn () => page());
+Flight::route('GET /devis', fn () => page());
 
 Flight::route('POST /devis', function () {
     $db = Base::ouvrir();
