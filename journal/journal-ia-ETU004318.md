@@ -8,11 +8,11 @@
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h15 | Assistant IA, modèle | Écrire Disponibilite (R2) | Modifiée | Requête en deux SELECT préparés au lieu d'un UNION ALL, plus sûre avec PDO ; ajout du paramètre `ignorerReservation` | 7/7 tests du niveau 1 | `e052b56` |
-| 2 | 11h45 | Assistant IA, modèle | Écrire Remises (R8-R10) | Gardée | Vérifié l'arrondi entier sur les 9 exemples du TP, aucun float | 9/9 tests des remises | `f466d71` |
-| 3 | 12h30 | Assistant IA, modèle | Écrire Taxe (R11) et Acompte (R12) | Modifiée | Acompte arrondi millier sup. en entiers `intdiv(net*30 + 99900, 100000) * 1000`, plafonné au net ; taxe plafonnée à 7 nuits | Taxe 5/5, acompte 8/8 (dont G net entier) | `2e76a1a` |
-| 4 | 13h30 | Assistant IA, modèle | Écrire Reservation (R15) et concurrence.php | Modifiée | Drapeau `$enTransaction` pour rollback (car `$db->inTransaction()` ne fonctionne pas avec `exec('BEGIN IMMEDIATE')`) | `concurrence.php` : (a) double = OUI, (b) refusée | `HASH_RESERVATION` |
-| 5 | 14h00 | Assistant IA, modèle | Écrire les routes `/reserver` et `/annuler/@id` | Modifiée | Adaptation aux noms réels du binôme : `Tarif::prixNuit($date, $prixBase)` (ordre des arguments), `Tarif::saison($date)` retourne un `int` (150/120/100) et non une chaîne, `Annulation::annuler()` retourne `[$penalite, $remb, $reste]` | `php -l` OK, devis A + réservation + annulation testés à la main | `HASH_ROUTES` |
+| 1 | 11h15 | Assistant IA, modèle | Écrire Disponibilite (R2) | Modifiée | Requête en deux SELECT préparés au lieu d'un UNION ALL, plus sûre avec PDO ; ajout du paramètre `ignorerReservation` | 7/7 tests du niveau 1 | `e052b56_HASH` |
+| 2 | 11h45 | Assistant IA, modèle | Écrire Remises (R8-R10) | Gardée | Vérifié l'arrondi entier sur les 9 exemples du TP, aucun float | 9/9 tests des remises | `77b95f0` |
+| 3 | 12h30 | Assistant IA, modèle | Écrire Taxe (R11) et Acompte (R12) | Modifiée | Acompte arrondi millier sup. en entiers `intdiv(net*30 + 99900, 100000) * 1000`, plafonné au net ; taxe plafonnée à 7 nuits | Taxe 5/5, acompte 8/8 (dont G net entier) | `729e265` |
+| 4 | 13h30 | Assistant IA, modèle | Écrire Reservation (R15) et concurrence.php | Modifiée | Drapeau `$enTransaction` pour rollback (car `$db->inTransaction()` ne fonctionne pas avec `exec('BEGIN IMMEDIATE')`) | `concurrence.php` : (a) double = OUI, (b) refusée | `fd820d6` |
+| 5 | 14h00 | Assistant IA, modèle | Écrire les routes `/reserver` et `/annuler/@id` | Modifiée | Adaptation aux noms réels du binôme : `Tarif::prixNuit($date, $prixBase)` (ordre des arguments), `Tarif::saison($date)` retourne un `int` (150/120/100) et non une chaîne, `Annulation::annuler()` retourne `[$penalite, $remb, $reste]` | `php -l` OK, devis A + réservation + annulation testés à la main | `fd820d6` |
 
 ## Bilan personnel
 
