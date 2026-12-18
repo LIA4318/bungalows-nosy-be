@@ -5,7 +5,7 @@
 
 ## Répartition du travail
 
-| Niveau | Personne A (ETU004318) | Personne B (ETU003939) |
+| Niveau | Personne A (IONY JOHNSON, ETU003939) | Personne B (RAKOTONDRINA Liantsoa, ETU004318) |
 |---|---|---|
 | 1 | Validation (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Saisons, week-end, séjour minimal (R5-R7) | Remises, taxe, acompte (R8-R12) |
@@ -44,6 +44,4 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 2. **Question 2** : Une arrivée le jour d'un départ est acceptée parce que le jour du départ n'est pas une nuit occupée. Exemple réel : un client quitte le bungalow le 14 au matin, un autre arrive le 14 à midi — le bungalow est libre pour la nuit du 14 (nettoyage entre les deux).
 
 ## Bogue le plus instructif
-
-Cinq lignes : le symptôme, la cause, la correction.
 
