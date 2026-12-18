@@ -22,7 +22,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 - `Remises` (B) : remise longue durée (R8), remise fidélité (R9, comptage des séjours terminés par courriel), choix de la plus forte (R10), arrondi entier.
 - `Taxe` (B) : taxe de séjour 2 000 Ar × adultes × min(nuits, 7) (R11).
 - `Acompte` (B) : 30 % du net arrondi au millier supérieur, net entier si arrivée dans moins de 7 jours (R12).
-- `Reservation` (B) : insertion en transaction `BEGIN IMMEDIATE` (R15).
+- `Reservation` (B) : insertion en transaction `BEGIN IMMEDIATE` (R15), avec drapeau `$enTransaction` pour rollback.
 
 ## Cas limites repérés (au moins 5)
 
@@ -43,6 +43,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 13 | R10 | Égalité de pourcentage longue durée / fidélité | Longue durée retenue | `$pLongue >= $pFidelite` |
 | 14 | R11 | Séjour de 14 nuits | Taxe plafonnée à 7 nuits | Exemple F : 28 000 Ar pour 14 nuits |
 | 15 | R12 | Arrivée dans moins de 7 jours | Net entier exigé | Exemple G : date du jour 2027-02-26, arrivée 2027-03-01 → 2 340 000 |
+| 16 | R15 | Deux clients simultanés | Transaction `BEGIN IMMEDIATE` : la seconde est refusée | `concurrence.php` |
 
 ## Table de décision de l'annulation
 
@@ -61,7 +62,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 4. Exemple F : 2 adultes, 14 nuits → taxe = 2 000 × 2 × 7 = 28 000 (plafonnée aux 7 premières nuits, R11).
 5. 14/07 = moyenne → seuils normaux (30 %). 15/07 = haute → seuils doublés (70 %). Seule la nuit d'arrivée compte (R14).
 6. `DELETE` perd l'historique des pénalités/remboursements et les séjours terminés utiles à R9.
-7. *(à compléter par A : séquence de double réservation et rôle de `BEGIN IMMEDIATE`)*
+7. **Question 7** : Sans verrou : (1) client A vérifie `estLibre` → libre ; (2) client B vérifie `estLibre` → libre aussi (A n'a pas encore inséré) ; (3) A insère ; (4) B insère → deux réservations confirmées. Avec `BEGIN IMMEDIATE` : le verrou d'écriture est acquis dès le `BEGIN`. B attend que A ait terminé (COMMIT ou ROLLBACK) avant de pouvoir vérifier. Quand B obtient le verrou, la réservation de A est visible et `estLibre` retourne `false`.
 
 ## Bogue le plus instructif
 
@@ -69,3 +70,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 **Cause** : `composer install` non lancé après le clone.
 **Correction** : `composer install`, puis `composer dump-autoload`.
 **Leçon** : `vendor/` ne se commit pas mais s'installe sur chaque machine.
+
+**Incident complémentaire — 500 sur POST `/devis`** : `calculerDevis()` appelait `Dates::nuits()` depuis l'espace global sans importer `Bungalows\Dates`. L'ouverture directe de `/devis` renvoyait aussi 405, car seule la méthode POST était déclarée.
+**Correction** : ajout de `use Bungalows\Dates;` et d'une route GET `/devis` qui affiche le formulaire.
+**Vérification** : GET et POST `/devis` répondent 200 ; lint PHP OK ; disponibilité 7/7, acompte 8/8 et taxe 5/5. Commit `7330602`.
