@@ -24,7 +24,7 @@ final class Validation
         }
         return $erreurs;
     }
-        /** R3, R4 : capacité (arrondi supérieur), au moins un adulte, 30 nuits max. */
+        /** R3, R4 : capacité (arrondi supérieur) */
     public static function capaciteEtDuree(array $s, array $bungalow): array
     {
         $erreurs = [];
