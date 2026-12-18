@@ -7,13 +7,14 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | | Disponibilite (R2)|
+| 2 | |Remise , taxe, accompte (R8-R12) |
+| 3 | |Reservation sure (r9-R15) |
 
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+-`Disponibilite`: controle de chevauchement (R2): deux SELECT COUNT (*) preparer sur `reservation ` (statut `CONFIRMEE`) et `fermeture`, avec pparametre `ignorerReservation` popur modification ulterieure
 
 ## Cas limites repérés (au moins 5)
 
